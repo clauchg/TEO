@@ -1,0 +1,3557 @@
+Rules useless in parser due to conflicts
+
+    2 declaracion_list: ε
+
+
+State 0 conflicts: 4 shift/reduce
+State 7 conflicts: 4 shift/reduce
+State 208 conflicts: 1 reduce/reduce
+
+
+Grammar
+
+    0 $accept: programa $end
+
+    1 programa: declaracion_list declaracion_main
+
+    2 declaracion_list: ε
+    3                 | declaracion declaracion_list
+
+    4 declaracion: declaracion_de_funcion
+    5            | declaracion_de_variable
+
+    6 declaracion_main: tipo T_FUNC T_MAIN '(' parametros_opt ')' bloque
+
+    7 declaracion_de_funcion: tipo T_FUNC T_ID '(' parametros_opt ')' bloque
+
+    8 parametros_opt: ε
+    9               | parametros
+
+   10 parametros: param params_tail
+
+   11 params_tail: ε
+   12            | ',' param params_tail
+
+   13 param: tipo T_ID param_index_opt
+
+   14 param_index_opt: ε
+   15                | '[' expresion ']'
+
+   16 declaracion_de_variable: tipo variable_list ';'
+
+   17 variable_list: variable
+   18              | variable ',' variable_list
+
+   19 variable: T_ID variable_indexes_opt assign_opt
+
+   20 variable_indexes_opt: ε
+   21                     | variable_index variable_indexes_opt
+
+   22 variable_index: '[' expresion ']'
+
+   23 assign_opt: ε
+   24           | '=' expresion
+
+   25 tipo: T_INT
+   26     | T_FLOAT
+   27     | T_BOOL
+   28     | T_CHAR
+
+   29 bloque: '{' bloque_body '}'
+
+   30 bloque_body: decl_or_stmt_list
+
+   31 decl_or_stmt_list: ε
+   32                  | decl_or_stmt decl_or_stmt_list
+
+   33 decl_or_stmt: declaracion
+   34             | sentencia
+
+   35 sentencia: if_stmt
+   36          | while_stmt
+   37          | for_stmt
+   38          | switch_stmt
+   39          | return_stmt
+   40          | expresion ';'
+   41          | accion_carrito ';'
+   42          | bloque
+   43          | T_BREAK ';'
+   44          | T_CONTINUE ';'
+   45          | ';'
+
+   46 if_stmt: T_IF '(' expresion ')' sentencia T_ELSE sentencia
+   47        | T_IF '(' expresion ')' sentencia
+
+   48 while_stmt: T_WHILE '(' expresion ')' sentencia
+
+   49 for_stmt: T_FOR '(' for_init_opt ';' for_cond_opt ';' for_upd_opt ')' sentencia
+
+   50 for_init_opt: ε
+   51             | declaracion_de_variable
+   52             | asignacion
+
+   53 for_cond_opt: ε
+   54             | expresion
+
+   55 for_upd_opt: ε
+   56            | asignacion
+
+   57 switch_stmt: T_SWITCH '(' expresion ')' '{' switch_cases '}'
+
+   58 switch_cases: ε
+   59             | case_list default_opt
+
+   60 case_list: ε
+   61          | case_stmt case_list
+
+   62 case_stmt: T_CASE literal ':' statements
+
+   63 default_opt: ε
+   64            | T_DEFAULT ':' statements
+
+   65 statements: ε
+   66           | sentencia statements
+
+   67 return_stmt: T_RETURN ';'
+   68            | T_RETURN expresion ';'
+
+   69 accion_carrito: move_stmt
+   70               | stop_stmt
+   71               | turnleft_stmt
+   72               | turnright_stmt
+   73               | read_stmt
+   74               | battery_stmt
+   75               | delay_stmt
+
+   76 move_stmt: T_MOVE '(' expresion ')'
+
+   77 stop_stmt: T_STOP '(' ')'
+
+   78 turnleft_stmt: T_TURNLEFT '(' expresion ')'
+
+   79 turnright_stmt: T_TURNRIGHT '(' expresion ')'
+
+   80 read_stmt: T_READ '(' sensor_const ')'
+
+   81 sensor_const: T_SENSOR_IZQ
+   82             | T_SENSOR_DER
+
+   83 battery_stmt: T_BATTERY '(' ')'
+
+   84 delay_stmt: T_DELAY '(' expresion ')'
+
+   85 expresion: asignacion
+
+   86 asignacion: logica_or
+   87           | lvalue '=' asignacion
+
+   88 logica_or: logica_and
+   89          | logica_or T_OR logica_and
+
+   90 logica_and: igualdad
+   91           | logica_and T_AND igualdad
+
+   92 igualdad: comparacion
+   93         | igualdad T_EQ comparacion
+   94         | igualdad T_NEQ comparacion
+
+   95 comparacion: suma
+   96            | comparacion '<' suma
+   97            | comparacion '>' suma
+   98            | comparacion T_LE suma
+   99            | comparacion T_GE suma
+
+  100 suma: producto
+  101     | suma '+' producto
+  102     | suma '-' producto
+
+  103 producto: unario
+  104         | producto '*' unario
+  105         | producto '/' unario
+  106         | producto '%' unario
+
+  107 unario: primario
+  108       | '!' unario
+  109       | '-' unario
+  110       | T_INC unario
+  111       | T_DEC unario
+
+  112 primario: literal
+  113         | lvalue '(' argumentos_opt ')'
+  114         | lvalue
+  115         | '(' expresion ')'
+
+  116 argumentos_opt: ε
+  117               | argumentos
+
+  118 argumentos: expresion arg_tail
+
+  119 arg_tail: ε
+  120         | ',' expresion arg_tail
+
+  121 lvalue: T_ID lvalue_tail
+
+  122 lvalue_tail: ε
+  123            | variable_index lvalue_tail
+
+  124 literal: T_LIT_INT
+  125        | T_LIT_FLOAT
+  126        | T_LIT_STRING
+  127        | T_LIT_CHAR
+  128        | T_LIT_BOOL
+
+
+Terminals, with rules where they appear
+
+    $end (0) 0
+    '!' (33) 108
+    '%' (37) 106
+    '(' (40) 6 7 46 47 48 49 57 76 77 78 79 80 83 84 113 115
+    ')' (41) 6 7 46 47 48 49 57 76 77 78 79 80 83 84 113 115
+    '*' (42) 104
+    '+' (43) 101
+    ',' (44) 12 18 120
+    '-' (45) 102 109
+    '/' (47) 105
+    ':' (58) 62 64
+    ';' (59) 16 40 41 43 44 45 49 67 68
+    '<' (60) 96
+    '=' (61) 24 87
+    '>' (62) 97
+    '[' (91) 15 22
+    ']' (93) 15 22
+    '{' (123) 29 57
+    '}' (125) 29 57
+    error (256)
+    T_INT (258) 25
+    T_FLOAT (259) 26
+    T_BOOL (260) 27
+    T_CHAR (261) 28
+    T_FUNC (262) 6 7
+    T_MAIN (263) 6
+    T_IF (264) 46 47
+    T_ELSE (265) 46
+    T_WHILE (266) 48
+    T_FOR (267) 49
+    T_SWITCH (268) 57
+    T_CASE (269) 62
+    T_DEFAULT (270) 64
+    T_RETURN (271) 67 68
+    T_BREAK (272) 43
+    T_CONTINUE (273) 44
+    T_MOVE (274) 76
+    T_STOP (275) 77
+    T_TURNLEFT (276) 78
+    T_TURNRIGHT (277) 79
+    T_READ (278) 80
+    T_BATTERY (279) 83
+    T_DELAY (280) 84
+    T_SENSOR_IZQ (281) 81
+    T_SENSOR_DER (282) 82
+    T_OR (283) 89
+    T_AND (284) 91
+    T_EQ (285) 93
+    T_NEQ (286) 94
+    T_LE (287) 98
+    T_GE (288) 99
+    T_INC (289) 110
+    T_DEC (290) 111
+    T_ID <stringValue> (291) 7 13 19 121
+    T_LIT_STRING <stringValue> (292) 126
+    T_LIT_INT <intValue> (293) 124
+    T_LIT_FLOAT <floatValue> (294) 125
+    T_LIT_BOOL <boolValue> (295) 128
+    T_LIT_CHAR <charValue> (296) 127
+    T_IFX (297)
+
+
+Nonterminals, with rules where they appear
+
+    $accept (61)
+        on left: 0
+    programa <node> (62)
+        on left: 1
+        on right: 0
+    declaracion_list <node> (63)
+        on left: 2 3
+        on right: 1 3
+    declaracion <node> (64)
+        on left: 4 5
+        on right: 3 33
+    declaracion_main <node> (65)
+        on left: 6
+        on right: 1
+    declaracion_de_funcion <node> (66)
+        on left: 7
+        on right: 4
+    parametros_opt <node> (67)
+        on left: 8 9
+        on right: 6 7
+    parametros <node> (68)
+        on left: 10
+        on right: 9
+    params_tail <node> (69)
+        on left: 11 12
+        on right: 10 12
+    param <node> (70)
+        on left: 13
+        on right: 10 12
+    param_index_opt <node> (71)
+        on left: 14 15
+        on right: 13
+    declaracion_de_variable <node> (72)
+        on left: 16
+        on right: 5 51
+    variable_list <node> (73)
+        on left: 17 18
+        on right: 16 18
+    variable <node> (74)
+        on left: 19
+        on right: 17 18
+    variable_indexes_opt <node> (75)
+        on left: 20 21
+        on right: 19 21
+    variable_index <node> (76)
+        on left: 22
+        on right: 21 123
+    assign_opt <node> (77)
+        on left: 23 24
+        on right: 19
+    tipo <node> (78)
+        on left: 25 26 27 28
+        on right: 6 7 13 16
+    bloque <node> (79)
+        on left: 29
+        on right: 6 7 42
+    bloque_body <node> (80)
+        on left: 30
+        on right: 29
+    decl_or_stmt_list <node> (81)
+        on left: 31 32
+        on right: 30 32
+    decl_or_stmt <node> (82)
+        on left: 33 34
+        on right: 32
+    sentencia <node> (83)
+        on left: 35 36 37 38 39 40 41 42 43 44 45
+        on right: 34 46 47 48 49 66
+    if_stmt <node> (84)
+        on left: 46 47
+        on right: 35
+    while_stmt <node> (85)
+        on left: 48
+        on right: 36
+    for_stmt <node> (86)
+        on left: 49
+        on right: 37
+    for_init_opt <node> (87)
+        on left: 50 51 52
+        on right: 49
+    for_cond_opt <node> (88)
+        on left: 53 54
+        on right: 49
+    for_upd_opt <node> (89)
+        on left: 55 56
+        on right: 49
+    switch_stmt <node> (90)
+        on left: 57
+        on right: 38
+    switch_cases <node> (91)
+        on left: 58 59
+        on right: 57
+    case_list <node> (92)
+        on left: 60 61
+        on right: 59 61
+    case_stmt <node> (93)
+        on left: 62
+        on right: 61
+    default_opt <node> (94)
+        on left: 63 64
+        on right: 59
+    statements <node> (95)
+        on left: 65 66
+        on right: 62 64 66
+    return_stmt <node> (96)
+        on left: 67 68
+        on right: 39
+    accion_carrito <node> (97)
+        on left: 69 70 71 72 73 74 75
+        on right: 41
+    move_stmt <node> (98)
+        on left: 76
+        on right: 69
+    stop_stmt <node> (99)
+        on left: 77
+        on right: 70
+    turnleft_stmt <node> (100)
+        on left: 78
+        on right: 71
+    turnright_stmt <node> (101)
+        on left: 79
+        on right: 72
+    read_stmt <node> (102)
+        on left: 80
+        on right: 73
+    sensor_const <node> (103)
+        on left: 81 82
+        on right: 80
+    battery_stmt <node> (104)
+        on left: 83
+        on right: 74
+    delay_stmt <node> (105)
+        on left: 84
+        on right: 75
+    expresion <node> (106)
+        on left: 85
+        on right: 15 22 24 40 46 47 48 54 57 68 76 78 79 84 115 118 120
+    asignacion <node> (107)
+        on left: 86 87
+        on right: 52 56 85 87
+    logica_or <node> (108)
+        on left: 88 89
+        on right: 86 89
+    logica_and <node> (109)
+        on left: 90 91
+        on right: 88 89 91
+    igualdad <node> (110)
+        on left: 92 93 94
+        on right: 90 91 93 94
+    comparacion <node> (111)
+        on left: 95 96 97 98 99
+        on right: 92 93 94 96 97 98 99
+    suma <node> (112)
+        on left: 100 101 102
+        on right: 95 96 97 98 99 101 102
+    producto <node> (113)
+        on left: 103 104 105 106
+        on right: 100 101 102 104 105 106
+    unario <node> (114)
+        on left: 107 108 109 110 111
+        on right: 103 104 105 106 108 109 110 111
+    primario <node> (115)
+        on left: 112 113 114 115
+        on right: 107
+    argumentos_opt <node> (116)
+        on left: 116 117
+        on right: 113
+    argumentos <node> (117)
+        on left: 118
+        on right: 117
+    arg_tail <node> (118)
+        on left: 119 120
+        on right: 118 120
+    lvalue <node> (119)
+        on left: 121
+        on right: 87 113 114
+    lvalue_tail <node> (120)
+        on left: 122 123
+        on right: 121 123
+    literal <node> (121)
+        on left: 124 125 126 127 128
+        on right: 62 112
+
+
+State 0
+
+    0 $accept: • programa $end
+
+    T_INT    shift, and go to state 1
+    T_FLOAT  shift, and go to state 2
+    T_BOOL   shift, and go to state 3
+    T_CHAR   shift, and go to state 4
+
+    T_INT    [reduce using rule 2 (declaracion_list)]
+    T_FLOAT  [reduce using rule 2 (declaracion_list)]
+    T_BOOL   [reduce using rule 2 (declaracion_list)]
+    T_CHAR   [reduce using rule 2 (declaracion_list)]
+
+    programa                 go to state 5
+    declaracion_list         go to state 6
+    declaracion              go to state 7
+    declaracion_de_funcion   go to state 8
+    declaracion_de_variable  go to state 9
+    tipo                     go to state 10
+
+
+State 1
+
+   25 tipo: T_INT •
+
+    $default  reduce using rule 25 (tipo)
+
+
+State 2
+
+   26 tipo: T_FLOAT •
+
+    $default  reduce using rule 26 (tipo)
+
+
+State 3
+
+   27 tipo: T_BOOL •
+
+    $default  reduce using rule 27 (tipo)
+
+
+State 4
+
+   28 tipo: T_CHAR •
+
+    $default  reduce using rule 28 (tipo)
+
+
+State 5
+
+    0 $accept: programa • $end
+
+    $end  shift, and go to state 11
+
+
+State 6
+
+    1 programa: declaracion_list • declaracion_main
+
+    T_INT    shift, and go to state 1
+    T_FLOAT  shift, and go to state 2
+    T_BOOL   shift, and go to state 3
+    T_CHAR   shift, and go to state 4
+
+    declaracion_main  go to state 12
+    tipo              go to state 13
+
+
+State 7
+
+    3 declaracion_list: declaracion • declaracion_list
+
+    T_INT    shift, and go to state 1
+    T_FLOAT  shift, and go to state 2
+    T_BOOL   shift, and go to state 3
+    T_CHAR   shift, and go to state 4
+
+    T_INT    [reduce using rule 2 (declaracion_list)]
+    T_FLOAT  [reduce using rule 2 (declaracion_list)]
+    T_BOOL   [reduce using rule 2 (declaracion_list)]
+    T_CHAR   [reduce using rule 2 (declaracion_list)]
+
+    declaracion_list         go to state 14
+    declaracion              go to state 7
+    declaracion_de_funcion   go to state 8
+    declaracion_de_variable  go to state 9
+    tipo                     go to state 10
+
+
+State 8
+
+    4 declaracion: declaracion_de_funcion •
+
+    $default  reduce using rule 4 (declaracion)
+
+
+State 9
+
+    5 declaracion: declaracion_de_variable •
+
+    $default  reduce using rule 5 (declaracion)
+
+
+State 10
+
+    7 declaracion_de_funcion: tipo • T_FUNC T_ID '(' parametros_opt ')' bloque
+   16 declaracion_de_variable: tipo • variable_list ';'
+
+    T_FUNC  shift, and go to state 15
+    T_ID    shift, and go to state 16
+
+    variable_list  go to state 17
+    variable       go to state 18
+
+
+State 11
+
+    0 $accept: programa $end •
+
+    $default  accept
+
+
+State 12
+
+    1 programa: declaracion_list declaracion_main •
+
+    $default  reduce using rule 1 (programa)
+
+
+State 13
+
+    6 declaracion_main: tipo • T_FUNC T_MAIN '(' parametros_opt ')' bloque
+
+    T_FUNC  shift, and go to state 19
+
+
+State 14
+
+    3 declaracion_list: declaracion declaracion_list •
+
+    $default  reduce using rule 3 (declaracion_list)
+
+
+State 15
+
+    7 declaracion_de_funcion: tipo T_FUNC • T_ID '(' parametros_opt ')' bloque
+
+    T_ID  shift, and go to state 20
+
+
+State 16
+
+   19 variable: T_ID • variable_indexes_opt assign_opt
+
+    '['  shift, and go to state 21
+
+    $default  reduce using rule 20 (variable_indexes_opt)
+
+    variable_indexes_opt  go to state 22
+    variable_index        go to state 23
+
+
+State 17
+
+   16 declaracion_de_variable: tipo variable_list • ';'
+
+    ';'  shift, and go to state 24
+
+
+State 18
+
+   17 variable_list: variable •
+   18              | variable • ',' variable_list
+
+    ','  shift, and go to state 25
+
+    $default  reduce using rule 17 (variable_list)
+
+
+State 19
+
+    6 declaracion_main: tipo T_FUNC • T_MAIN '(' parametros_opt ')' bloque
+
+    T_MAIN  shift, and go to state 26
+
+
+State 20
+
+    7 declaracion_de_funcion: tipo T_FUNC T_ID • '(' parametros_opt ')' bloque
+
+    '('  shift, and go to state 27
+
+
+State 21
+
+   22 variable_index: '[' • expresion ']'
+
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    expresion    go to state 39
+    asignacion   go to state 40
+    logica_or    go to state 41
+    logica_and   go to state 42
+    igualdad     go to state 43
+    comparacion  go to state 44
+    suma         go to state 45
+    producto     go to state 46
+    unario       go to state 47
+    primario     go to state 48
+    lvalue       go to state 49
+    literal      go to state 50
+
+
+State 22
+
+   19 variable: T_ID variable_indexes_opt • assign_opt
+
+    '='  shift, and go to state 51
+
+    $default  reduce using rule 23 (assign_opt)
+
+    assign_opt  go to state 52
+
+
+State 23
+
+   21 variable_indexes_opt: variable_index • variable_indexes_opt
+
+    '['  shift, and go to state 21
+
+    $default  reduce using rule 20 (variable_indexes_opt)
+
+    variable_indexes_opt  go to state 53
+    variable_index        go to state 23
+
+
+State 24
+
+   16 declaracion_de_variable: tipo variable_list ';' •
+
+    $default  reduce using rule 16 (declaracion_de_variable)
+
+
+State 25
+
+   18 variable_list: variable ',' • variable_list
+
+    T_ID  shift, and go to state 16
+
+    variable_list  go to state 54
+    variable       go to state 18
+
+
+State 26
+
+    6 declaracion_main: tipo T_FUNC T_MAIN • '(' parametros_opt ')' bloque
+
+    '('  shift, and go to state 55
+
+
+State 27
+
+    7 declaracion_de_funcion: tipo T_FUNC T_ID '(' • parametros_opt ')' bloque
+
+    T_INT    shift, and go to state 1
+    T_FLOAT  shift, and go to state 2
+    T_BOOL   shift, and go to state 3
+    T_CHAR   shift, and go to state 4
+
+    $default  reduce using rule 8 (parametros_opt)
+
+    parametros_opt  go to state 56
+    parametros      go to state 57
+    param           go to state 58
+    tipo            go to state 59
+
+
+State 28
+
+  110 unario: T_INC • unario
+
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    unario    go to state 60
+    primario  go to state 48
+    lvalue    go to state 61
+    literal   go to state 50
+
+
+State 29
+
+  111 unario: T_DEC • unario
+
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    unario    go to state 62
+    primario  go to state 48
+    lvalue    go to state 61
+    literal   go to state 50
+
+
+State 30
+
+  121 lvalue: T_ID • lvalue_tail
+
+    '['  shift, and go to state 21
+
+    $default  reduce using rule 122 (lvalue_tail)
+
+    variable_index  go to state 63
+    lvalue_tail     go to state 64
+
+
+State 31
+
+  126 literal: T_LIT_STRING •
+
+    $default  reduce using rule 126 (literal)
+
+
+State 32
+
+  124 literal: T_LIT_INT •
+
+    $default  reduce using rule 124 (literal)
+
+
+State 33
+
+  125 literal: T_LIT_FLOAT •
+
+    $default  reduce using rule 125 (literal)
+
+
+State 34
+
+  128 literal: T_LIT_BOOL •
+
+    $default  reduce using rule 128 (literal)
+
+
+State 35
+
+  127 literal: T_LIT_CHAR •
+
+    $default  reduce using rule 127 (literal)
+
+
+State 36
+
+  115 primario: '(' • expresion ')'
+
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    expresion    go to state 65
+    asignacion   go to state 40
+    logica_or    go to state 41
+    logica_and   go to state 42
+    igualdad     go to state 43
+    comparacion  go to state 44
+    suma         go to state 45
+    producto     go to state 46
+    unario       go to state 47
+    primario     go to state 48
+    lvalue       go to state 49
+    literal      go to state 50
+
+
+State 37
+
+  109 unario: '-' • unario
+
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    unario    go to state 66
+    primario  go to state 48
+    lvalue    go to state 61
+    literal   go to state 50
+
+
+State 38
+
+  108 unario: '!' • unario
+
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    unario    go to state 67
+    primario  go to state 48
+    lvalue    go to state 61
+    literal   go to state 50
+
+
+State 39
+
+   22 variable_index: '[' expresion • ']'
+
+    ']'  shift, and go to state 68
+
+
+State 40
+
+   85 expresion: asignacion •
+
+    $default  reduce using rule 85 (expresion)
+
+
+State 41
+
+   86 asignacion: logica_or •
+   89 logica_or: logica_or • T_OR logica_and
+
+    T_OR  shift, and go to state 69
+
+    $default  reduce using rule 86 (asignacion)
+
+
+State 42
+
+   88 logica_or: logica_and •
+   91 logica_and: logica_and • T_AND igualdad
+
+    T_AND  shift, and go to state 70
+
+    $default  reduce using rule 88 (logica_or)
+
+
+State 43
+
+   90 logica_and: igualdad •
+   93 igualdad: igualdad • T_EQ comparacion
+   94         | igualdad • T_NEQ comparacion
+
+    T_EQ   shift, and go to state 71
+    T_NEQ  shift, and go to state 72
+
+    $default  reduce using rule 90 (logica_and)
+
+
+State 44
+
+   92 igualdad: comparacion •
+   96 comparacion: comparacion • '<' suma
+   97            | comparacion • '>' suma
+   98            | comparacion • T_LE suma
+   99            | comparacion • T_GE suma
+
+    T_LE  shift, and go to state 73
+    T_GE  shift, and go to state 74
+    '<'   shift, and go to state 75
+    '>'   shift, and go to state 76
+
+    $default  reduce using rule 92 (igualdad)
+
+
+State 45
+
+   95 comparacion: suma •
+  101 suma: suma • '+' producto
+  102     | suma • '-' producto
+
+    '+'  shift, and go to state 77
+    '-'  shift, and go to state 78
+
+    $default  reduce using rule 95 (comparacion)
+
+
+State 46
+
+  100 suma: producto •
+  104 producto: producto • '*' unario
+  105         | producto • '/' unario
+  106         | producto • '%' unario
+
+    '*'  shift, and go to state 79
+    '/'  shift, and go to state 80
+    '%'  shift, and go to state 81
+
+    $default  reduce using rule 100 (suma)
+
+
+State 47
+
+  103 producto: unario •
+
+    $default  reduce using rule 103 (producto)
+
+
+State 48
+
+  107 unario: primario •
+
+    $default  reduce using rule 107 (unario)
+
+
+State 49
+
+   87 asignacion: lvalue • '=' asignacion
+  113 primario: lvalue • '(' argumentos_opt ')'
+  114         | lvalue •
+
+    '='  shift, and go to state 82
+    '('  shift, and go to state 83
+
+    $default  reduce using rule 114 (primario)
+
+
+State 50
+
+  112 primario: literal •
+
+    $default  reduce using rule 112 (primario)
+
+
+State 51
+
+   24 assign_opt: '=' • expresion
+
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    expresion    go to state 84
+    asignacion   go to state 40
+    logica_or    go to state 41
+    logica_and   go to state 42
+    igualdad     go to state 43
+    comparacion  go to state 44
+    suma         go to state 45
+    producto     go to state 46
+    unario       go to state 47
+    primario     go to state 48
+    lvalue       go to state 49
+    literal      go to state 50
+
+
+State 52
+
+   19 variable: T_ID variable_indexes_opt assign_opt •
+
+    $default  reduce using rule 19 (variable)
+
+
+State 53
+
+   21 variable_indexes_opt: variable_index variable_indexes_opt •
+
+    $default  reduce using rule 21 (variable_indexes_opt)
+
+
+State 54
+
+   18 variable_list: variable ',' variable_list •
+
+    $default  reduce using rule 18 (variable_list)
+
+
+State 55
+
+    6 declaracion_main: tipo T_FUNC T_MAIN '(' • parametros_opt ')' bloque
+
+    T_INT    shift, and go to state 1
+    T_FLOAT  shift, and go to state 2
+    T_BOOL   shift, and go to state 3
+    T_CHAR   shift, and go to state 4
+
+    $default  reduce using rule 8 (parametros_opt)
+
+    parametros_opt  go to state 85
+    parametros      go to state 57
+    param           go to state 58
+    tipo            go to state 59
+
+
+State 56
+
+    7 declaracion_de_funcion: tipo T_FUNC T_ID '(' parametros_opt • ')' bloque
+
+    ')'  shift, and go to state 86
+
+
+State 57
+
+    9 parametros_opt: parametros •
+
+    $default  reduce using rule 9 (parametros_opt)
+
+
+State 58
+
+   10 parametros: param • params_tail
+
+    ','  shift, and go to state 87
+
+    $default  reduce using rule 11 (params_tail)
+
+    params_tail  go to state 88
+
+
+State 59
+
+   13 param: tipo • T_ID param_index_opt
+
+    T_ID  shift, and go to state 89
+
+
+State 60
+
+  110 unario: T_INC unario •
+
+    $default  reduce using rule 110 (unario)
+
+
+State 61
+
+  113 primario: lvalue • '(' argumentos_opt ')'
+  114         | lvalue •
+
+    '('  shift, and go to state 83
+
+    $default  reduce using rule 114 (primario)
+
+
+State 62
+
+  111 unario: T_DEC unario •
+
+    $default  reduce using rule 111 (unario)
+
+
+State 63
+
+  123 lvalue_tail: variable_index • lvalue_tail
+
+    '['  shift, and go to state 21
+
+    $default  reduce using rule 122 (lvalue_tail)
+
+    variable_index  go to state 63
+    lvalue_tail     go to state 90
+
+
+State 64
+
+  121 lvalue: T_ID lvalue_tail •
+
+    $default  reduce using rule 121 (lvalue)
+
+
+State 65
+
+  115 primario: '(' expresion • ')'
+
+    ')'  shift, and go to state 91
+
+
+State 66
+
+  109 unario: '-' unario •
+
+    $default  reduce using rule 109 (unario)
+
+
+State 67
+
+  108 unario: '!' unario •
+
+    $default  reduce using rule 108 (unario)
+
+
+State 68
+
+   22 variable_index: '[' expresion ']' •
+
+    $default  reduce using rule 22 (variable_index)
+
+
+State 69
+
+   89 logica_or: logica_or T_OR • logica_and
+
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    logica_and   go to state 92
+    igualdad     go to state 43
+    comparacion  go to state 44
+    suma         go to state 45
+    producto     go to state 46
+    unario       go to state 47
+    primario     go to state 48
+    lvalue       go to state 61
+    literal      go to state 50
+
+
+State 70
+
+   91 logica_and: logica_and T_AND • igualdad
+
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    igualdad     go to state 93
+    comparacion  go to state 44
+    suma         go to state 45
+    producto     go to state 46
+    unario       go to state 47
+    primario     go to state 48
+    lvalue       go to state 61
+    literal      go to state 50
+
+
+State 71
+
+   93 igualdad: igualdad T_EQ • comparacion
+
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    comparacion  go to state 94
+    suma         go to state 45
+    producto     go to state 46
+    unario       go to state 47
+    primario     go to state 48
+    lvalue       go to state 61
+    literal      go to state 50
+
+
+State 72
+
+   94 igualdad: igualdad T_NEQ • comparacion
+
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    comparacion  go to state 95
+    suma         go to state 45
+    producto     go to state 46
+    unario       go to state 47
+    primario     go to state 48
+    lvalue       go to state 61
+    literal      go to state 50
+
+
+State 73
+
+   98 comparacion: comparacion T_LE • suma
+
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    suma      go to state 96
+    producto  go to state 46
+    unario    go to state 47
+    primario  go to state 48
+    lvalue    go to state 61
+    literal   go to state 50
+
+
+State 74
+
+   99 comparacion: comparacion T_GE • suma
+
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    suma      go to state 97
+    producto  go to state 46
+    unario    go to state 47
+    primario  go to state 48
+    lvalue    go to state 61
+    literal   go to state 50
+
+
+State 75
+
+   96 comparacion: comparacion '<' • suma
+
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    suma      go to state 98
+    producto  go to state 46
+    unario    go to state 47
+    primario  go to state 48
+    lvalue    go to state 61
+    literal   go to state 50
+
+
+State 76
+
+   97 comparacion: comparacion '>' • suma
+
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    suma      go to state 99
+    producto  go to state 46
+    unario    go to state 47
+    primario  go to state 48
+    lvalue    go to state 61
+    literal   go to state 50
+
+
+State 77
+
+  101 suma: suma '+' • producto
+
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    producto  go to state 100
+    unario    go to state 47
+    primario  go to state 48
+    lvalue    go to state 61
+    literal   go to state 50
+
+
+State 78
+
+  102 suma: suma '-' • producto
+
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    producto  go to state 101
+    unario    go to state 47
+    primario  go to state 48
+    lvalue    go to state 61
+    literal   go to state 50
+
+
+State 79
+
+  104 producto: producto '*' • unario
+
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    unario    go to state 102
+    primario  go to state 48
+    lvalue    go to state 61
+    literal   go to state 50
+
+
+State 80
+
+  105 producto: producto '/' • unario
+
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    unario    go to state 103
+    primario  go to state 48
+    lvalue    go to state 61
+    literal   go to state 50
+
+
+State 81
+
+  106 producto: producto '%' • unario
+
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    unario    go to state 104
+    primario  go to state 48
+    lvalue    go to state 61
+    literal   go to state 50
+
+
+State 82
+
+   87 asignacion: lvalue '=' • asignacion
+
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    asignacion   go to state 105
+    logica_or    go to state 41
+    logica_and   go to state 42
+    igualdad     go to state 43
+    comparacion  go to state 44
+    suma         go to state 45
+    producto     go to state 46
+    unario       go to state 47
+    primario     go to state 48
+    lvalue       go to state 49
+    literal      go to state 50
+
+
+State 83
+
+  113 primario: lvalue '(' • argumentos_opt ')'
+
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    $default  reduce using rule 116 (argumentos_opt)
+
+    expresion       go to state 106
+    asignacion      go to state 40
+    logica_or       go to state 41
+    logica_and      go to state 42
+    igualdad        go to state 43
+    comparacion     go to state 44
+    suma            go to state 45
+    producto        go to state 46
+    unario          go to state 47
+    primario        go to state 48
+    argumentos_opt  go to state 107
+    argumentos      go to state 108
+    lvalue          go to state 49
+    literal         go to state 50
+
+
+State 84
+
+   24 assign_opt: '=' expresion •
+
+    $default  reduce using rule 24 (assign_opt)
+
+
+State 85
+
+    6 declaracion_main: tipo T_FUNC T_MAIN '(' parametros_opt • ')' bloque
+
+    ')'  shift, and go to state 109
+
+
+State 86
+
+    7 declaracion_de_funcion: tipo T_FUNC T_ID '(' parametros_opt ')' • bloque
+
+    '{'  shift, and go to state 110
+
+    bloque  go to state 111
+
+
+State 87
+
+   12 params_tail: ',' • param params_tail
+
+    T_INT    shift, and go to state 1
+    T_FLOAT  shift, and go to state 2
+    T_BOOL   shift, and go to state 3
+    T_CHAR   shift, and go to state 4
+
+    param  go to state 112
+    tipo   go to state 59
+
+
+State 88
+
+   10 parametros: param params_tail •
+
+    $default  reduce using rule 10 (parametros)
+
+
+State 89
+
+   13 param: tipo T_ID • param_index_opt
+
+    '['  shift, and go to state 113
+
+    $default  reduce using rule 14 (param_index_opt)
+
+    param_index_opt  go to state 114
+
+
+State 90
+
+  123 lvalue_tail: variable_index lvalue_tail •
+
+    $default  reduce using rule 123 (lvalue_tail)
+
+
+State 91
+
+  115 primario: '(' expresion ')' •
+
+    $default  reduce using rule 115 (primario)
+
+
+State 92
+
+   89 logica_or: logica_or T_OR logica_and •
+   91 logica_and: logica_and • T_AND igualdad
+
+    T_AND  shift, and go to state 70
+
+    $default  reduce using rule 89 (logica_or)
+
+
+State 93
+
+   91 logica_and: logica_and T_AND igualdad •
+   93 igualdad: igualdad • T_EQ comparacion
+   94         | igualdad • T_NEQ comparacion
+
+    T_EQ   shift, and go to state 71
+    T_NEQ  shift, and go to state 72
+
+    $default  reduce using rule 91 (logica_and)
+
+
+State 94
+
+   93 igualdad: igualdad T_EQ comparacion •
+   96 comparacion: comparacion • '<' suma
+   97            | comparacion • '>' suma
+   98            | comparacion • T_LE suma
+   99            | comparacion • T_GE suma
+
+    T_LE  shift, and go to state 73
+    T_GE  shift, and go to state 74
+    '<'   shift, and go to state 75
+    '>'   shift, and go to state 76
+
+    $default  reduce using rule 93 (igualdad)
+
+
+State 95
+
+   94 igualdad: igualdad T_NEQ comparacion •
+   96 comparacion: comparacion • '<' suma
+   97            | comparacion • '>' suma
+   98            | comparacion • T_LE suma
+   99            | comparacion • T_GE suma
+
+    T_LE  shift, and go to state 73
+    T_GE  shift, and go to state 74
+    '<'   shift, and go to state 75
+    '>'   shift, and go to state 76
+
+    $default  reduce using rule 94 (igualdad)
+
+
+State 96
+
+   98 comparacion: comparacion T_LE suma •
+  101 suma: suma • '+' producto
+  102     | suma • '-' producto
+
+    '+'  shift, and go to state 77
+    '-'  shift, and go to state 78
+
+    $default  reduce using rule 98 (comparacion)
+
+
+State 97
+
+   99 comparacion: comparacion T_GE suma •
+  101 suma: suma • '+' producto
+  102     | suma • '-' producto
+
+    '+'  shift, and go to state 77
+    '-'  shift, and go to state 78
+
+    $default  reduce using rule 99 (comparacion)
+
+
+State 98
+
+   96 comparacion: comparacion '<' suma •
+  101 suma: suma • '+' producto
+  102     | suma • '-' producto
+
+    '+'  shift, and go to state 77
+    '-'  shift, and go to state 78
+
+    $default  reduce using rule 96 (comparacion)
+
+
+State 99
+
+   97 comparacion: comparacion '>' suma •
+  101 suma: suma • '+' producto
+  102     | suma • '-' producto
+
+    '+'  shift, and go to state 77
+    '-'  shift, and go to state 78
+
+    $default  reduce using rule 97 (comparacion)
+
+
+State 100
+
+  101 suma: suma '+' producto •
+  104 producto: producto • '*' unario
+  105         | producto • '/' unario
+  106         | producto • '%' unario
+
+    '*'  shift, and go to state 79
+    '/'  shift, and go to state 80
+    '%'  shift, and go to state 81
+
+    $default  reduce using rule 101 (suma)
+
+
+State 101
+
+  102 suma: suma '-' producto •
+  104 producto: producto • '*' unario
+  105         | producto • '/' unario
+  106         | producto • '%' unario
+
+    '*'  shift, and go to state 79
+    '/'  shift, and go to state 80
+    '%'  shift, and go to state 81
+
+    $default  reduce using rule 102 (suma)
+
+
+State 102
+
+  104 producto: producto '*' unario •
+
+    $default  reduce using rule 104 (producto)
+
+
+State 103
+
+  105 producto: producto '/' unario •
+
+    $default  reduce using rule 105 (producto)
+
+
+State 104
+
+  106 producto: producto '%' unario •
+
+    $default  reduce using rule 106 (producto)
+
+
+State 105
+
+   87 asignacion: lvalue '=' asignacion •
+
+    $default  reduce using rule 87 (asignacion)
+
+
+State 106
+
+  118 argumentos: expresion • arg_tail
+
+    ','  shift, and go to state 115
+
+    $default  reduce using rule 119 (arg_tail)
+
+    arg_tail  go to state 116
+
+
+State 107
+
+  113 primario: lvalue '(' argumentos_opt • ')'
+
+    ')'  shift, and go to state 117
+
+
+State 108
+
+  117 argumentos_opt: argumentos •
+
+    $default  reduce using rule 117 (argumentos_opt)
+
+
+State 109
+
+    6 declaracion_main: tipo T_FUNC T_MAIN '(' parametros_opt ')' • bloque
+
+    '{'  shift, and go to state 110
+
+    bloque  go to state 118
+
+
+State 110
+
+   29 bloque: '{' • bloque_body '}'
+
+    T_INT         shift, and go to state 1
+    T_FLOAT       shift, and go to state 2
+    T_BOOL        shift, and go to state 3
+    T_CHAR        shift, and go to state 4
+    T_IF          shift, and go to state 119
+    T_WHILE       shift, and go to state 120
+    T_FOR         shift, and go to state 121
+    T_SWITCH      shift, and go to state 122
+    T_RETURN      shift, and go to state 123
+    T_BREAK       shift, and go to state 124
+    T_CONTINUE    shift, and go to state 125
+    T_MOVE        shift, and go to state 126
+    T_STOP        shift, and go to state 127
+    T_TURNLEFT    shift, and go to state 128
+    T_TURNRIGHT   shift, and go to state 129
+    T_READ        shift, and go to state 130
+    T_BATTERY     shift, and go to state 131
+    T_DELAY       shift, and go to state 132
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    ';'           shift, and go to state 133
+    '{'           shift, and go to state 110
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    $default  reduce using rule 31 (decl_or_stmt_list)
+
+    declaracion              go to state 134
+    declaracion_de_funcion   go to state 8
+    declaracion_de_variable  go to state 9
+    tipo                     go to state 10
+    bloque                   go to state 135
+    bloque_body              go to state 136
+    decl_or_stmt_list        go to state 137
+    decl_or_stmt             go to state 138
+    sentencia                go to state 139
+    if_stmt                  go to state 140
+    while_stmt               go to state 141
+    for_stmt                 go to state 142
+    switch_stmt              go to state 143
+    return_stmt              go to state 144
+    accion_carrito           go to state 145
+    move_stmt                go to state 146
+    stop_stmt                go to state 147
+    turnleft_stmt            go to state 148
+    turnright_stmt           go to state 149
+    read_stmt                go to state 150
+    battery_stmt             go to state 151
+    delay_stmt               go to state 152
+    expresion                go to state 153
+    asignacion               go to state 40
+    logica_or                go to state 41
+    logica_and               go to state 42
+    igualdad                 go to state 43
+    comparacion              go to state 44
+    suma                     go to state 45
+    producto                 go to state 46
+    unario                   go to state 47
+    primario                 go to state 48
+    lvalue                   go to state 49
+    literal                  go to state 50
+
+
+State 111
+
+    7 declaracion_de_funcion: tipo T_FUNC T_ID '(' parametros_opt ')' bloque •
+
+    $default  reduce using rule 7 (declaracion_de_funcion)
+
+
+State 112
+
+   12 params_tail: ',' param • params_tail
+
+    ','  shift, and go to state 87
+
+    $default  reduce using rule 11 (params_tail)
+
+    params_tail  go to state 154
+
+
+State 113
+
+   15 param_index_opt: '[' • expresion ']'
+
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    expresion    go to state 155
+    asignacion   go to state 40
+    logica_or    go to state 41
+    logica_and   go to state 42
+    igualdad     go to state 43
+    comparacion  go to state 44
+    suma         go to state 45
+    producto     go to state 46
+    unario       go to state 47
+    primario     go to state 48
+    lvalue       go to state 49
+    literal      go to state 50
+
+
+State 114
+
+   13 param: tipo T_ID param_index_opt •
+
+    $default  reduce using rule 13 (param)
+
+
+State 115
+
+  120 arg_tail: ',' • expresion arg_tail
+
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    expresion    go to state 156
+    asignacion   go to state 40
+    logica_or    go to state 41
+    logica_and   go to state 42
+    igualdad     go to state 43
+    comparacion  go to state 44
+    suma         go to state 45
+    producto     go to state 46
+    unario       go to state 47
+    primario     go to state 48
+    lvalue       go to state 49
+    literal      go to state 50
+
+
+State 116
+
+  118 argumentos: expresion arg_tail •
+
+    $default  reduce using rule 118 (argumentos)
+
+
+State 117
+
+  113 primario: lvalue '(' argumentos_opt ')' •
+
+    $default  reduce using rule 113 (primario)
+
+
+State 118
+
+    6 declaracion_main: tipo T_FUNC T_MAIN '(' parametros_opt ')' bloque •
+
+    $default  reduce using rule 6 (declaracion_main)
+
+
+State 119
+
+   46 if_stmt: T_IF • '(' expresion ')' sentencia T_ELSE sentencia
+   47        | T_IF • '(' expresion ')' sentencia
+
+    '('  shift, and go to state 157
+
+
+State 120
+
+   48 while_stmt: T_WHILE • '(' expresion ')' sentencia
+
+    '('  shift, and go to state 158
+
+
+State 121
+
+   49 for_stmt: T_FOR • '(' for_init_opt ';' for_cond_opt ';' for_upd_opt ')' sentencia
+
+    '('  shift, and go to state 159
+
+
+State 122
+
+   57 switch_stmt: T_SWITCH • '(' expresion ')' '{' switch_cases '}'
+
+    '('  shift, and go to state 160
+
+
+State 123
+
+   67 return_stmt: T_RETURN • ';'
+   68            | T_RETURN • expresion ';'
+
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    ';'           shift, and go to state 161
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    expresion    go to state 162
+    asignacion   go to state 40
+    logica_or    go to state 41
+    logica_and   go to state 42
+    igualdad     go to state 43
+    comparacion  go to state 44
+    suma         go to state 45
+    producto     go to state 46
+    unario       go to state 47
+    primario     go to state 48
+    lvalue       go to state 49
+    literal      go to state 50
+
+
+State 124
+
+   43 sentencia: T_BREAK • ';'
+
+    ';'  shift, and go to state 163
+
+
+State 125
+
+   44 sentencia: T_CONTINUE • ';'
+
+    ';'  shift, and go to state 164
+
+
+State 126
+
+   76 move_stmt: T_MOVE • '(' expresion ')'
+
+    '('  shift, and go to state 165
+
+
+State 127
+
+   77 stop_stmt: T_STOP • '(' ')'
+
+    '('  shift, and go to state 166
+
+
+State 128
+
+   78 turnleft_stmt: T_TURNLEFT • '(' expresion ')'
+
+    '('  shift, and go to state 167
+
+
+State 129
+
+   79 turnright_stmt: T_TURNRIGHT • '(' expresion ')'
+
+    '('  shift, and go to state 168
+
+
+State 130
+
+   80 read_stmt: T_READ • '(' sensor_const ')'
+
+    '('  shift, and go to state 169
+
+
+State 131
+
+   83 battery_stmt: T_BATTERY • '(' ')'
+
+    '('  shift, and go to state 170
+
+
+State 132
+
+   84 delay_stmt: T_DELAY • '(' expresion ')'
+
+    '('  shift, and go to state 171
+
+
+State 133
+
+   45 sentencia: ';' •
+
+    $default  reduce using rule 45 (sentencia)
+
+
+State 134
+
+   33 decl_or_stmt: declaracion •
+
+    $default  reduce using rule 33 (decl_or_stmt)
+
+
+State 135
+
+   42 sentencia: bloque •
+
+    $default  reduce using rule 42 (sentencia)
+
+
+State 136
+
+   29 bloque: '{' bloque_body • '}'
+
+    '}'  shift, and go to state 172
+
+
+State 137
+
+   30 bloque_body: decl_or_stmt_list •
+
+    $default  reduce using rule 30 (bloque_body)
+
+
+State 138
+
+   32 decl_or_stmt_list: decl_or_stmt • decl_or_stmt_list
+
+    T_INT         shift, and go to state 1
+    T_FLOAT       shift, and go to state 2
+    T_BOOL        shift, and go to state 3
+    T_CHAR        shift, and go to state 4
+    T_IF          shift, and go to state 119
+    T_WHILE       shift, and go to state 120
+    T_FOR         shift, and go to state 121
+    T_SWITCH      shift, and go to state 122
+    T_RETURN      shift, and go to state 123
+    T_BREAK       shift, and go to state 124
+    T_CONTINUE    shift, and go to state 125
+    T_MOVE        shift, and go to state 126
+    T_STOP        shift, and go to state 127
+    T_TURNLEFT    shift, and go to state 128
+    T_TURNRIGHT   shift, and go to state 129
+    T_READ        shift, and go to state 130
+    T_BATTERY     shift, and go to state 131
+    T_DELAY       shift, and go to state 132
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    ';'           shift, and go to state 133
+    '{'           shift, and go to state 110
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    $default  reduce using rule 31 (decl_or_stmt_list)
+
+    declaracion              go to state 134
+    declaracion_de_funcion   go to state 8
+    declaracion_de_variable  go to state 9
+    tipo                     go to state 10
+    bloque                   go to state 135
+    decl_or_stmt_list        go to state 173
+    decl_or_stmt             go to state 138
+    sentencia                go to state 139
+    if_stmt                  go to state 140
+    while_stmt               go to state 141
+    for_stmt                 go to state 142
+    switch_stmt              go to state 143
+    return_stmt              go to state 144
+    accion_carrito           go to state 145
+    move_stmt                go to state 146
+    stop_stmt                go to state 147
+    turnleft_stmt            go to state 148
+    turnright_stmt           go to state 149
+    read_stmt                go to state 150
+    battery_stmt             go to state 151
+    delay_stmt               go to state 152
+    expresion                go to state 153
+    asignacion               go to state 40
+    logica_or                go to state 41
+    logica_and               go to state 42
+    igualdad                 go to state 43
+    comparacion              go to state 44
+    suma                     go to state 45
+    producto                 go to state 46
+    unario                   go to state 47
+    primario                 go to state 48
+    lvalue                   go to state 49
+    literal                  go to state 50
+
+
+State 139
+
+   34 decl_or_stmt: sentencia •
+
+    $default  reduce using rule 34 (decl_or_stmt)
+
+
+State 140
+
+   35 sentencia: if_stmt •
+
+    $default  reduce using rule 35 (sentencia)
+
+
+State 141
+
+   36 sentencia: while_stmt •
+
+    $default  reduce using rule 36 (sentencia)
+
+
+State 142
+
+   37 sentencia: for_stmt •
+
+    $default  reduce using rule 37 (sentencia)
+
+
+State 143
+
+   38 sentencia: switch_stmt •
+
+    $default  reduce using rule 38 (sentencia)
+
+
+State 144
+
+   39 sentencia: return_stmt •
+
+    $default  reduce using rule 39 (sentencia)
+
+
+State 145
+
+   41 sentencia: accion_carrito • ';'
+
+    ';'  shift, and go to state 174
+
+
+State 146
+
+   69 accion_carrito: move_stmt •
+
+    $default  reduce using rule 69 (accion_carrito)
+
+
+State 147
+
+   70 accion_carrito: stop_stmt •
+
+    $default  reduce using rule 70 (accion_carrito)
+
+
+State 148
+
+   71 accion_carrito: turnleft_stmt •
+
+    $default  reduce using rule 71 (accion_carrito)
+
+
+State 149
+
+   72 accion_carrito: turnright_stmt •
+
+    $default  reduce using rule 72 (accion_carrito)
+
+
+State 150
+
+   73 accion_carrito: read_stmt •
+
+    $default  reduce using rule 73 (accion_carrito)
+
+
+State 151
+
+   74 accion_carrito: battery_stmt •
+
+    $default  reduce using rule 74 (accion_carrito)
+
+
+State 152
+
+   75 accion_carrito: delay_stmt •
+
+    $default  reduce using rule 75 (accion_carrito)
+
+
+State 153
+
+   40 sentencia: expresion • ';'
+
+    ';'  shift, and go to state 175
+
+
+State 154
+
+   12 params_tail: ',' param params_tail •
+
+    $default  reduce using rule 12 (params_tail)
+
+
+State 155
+
+   15 param_index_opt: '[' expresion • ']'
+
+    ']'  shift, and go to state 176
+
+
+State 156
+
+  120 arg_tail: ',' expresion • arg_tail
+
+    ','  shift, and go to state 115
+
+    $default  reduce using rule 119 (arg_tail)
+
+    arg_tail  go to state 177
+
+
+State 157
+
+   46 if_stmt: T_IF '(' • expresion ')' sentencia T_ELSE sentencia
+   47        | T_IF '(' • expresion ')' sentencia
+
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    expresion    go to state 178
+    asignacion   go to state 40
+    logica_or    go to state 41
+    logica_and   go to state 42
+    igualdad     go to state 43
+    comparacion  go to state 44
+    suma         go to state 45
+    producto     go to state 46
+    unario       go to state 47
+    primario     go to state 48
+    lvalue       go to state 49
+    literal      go to state 50
+
+
+State 158
+
+   48 while_stmt: T_WHILE '(' • expresion ')' sentencia
+
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    expresion    go to state 179
+    asignacion   go to state 40
+    logica_or    go to state 41
+    logica_and   go to state 42
+    igualdad     go to state 43
+    comparacion  go to state 44
+    suma         go to state 45
+    producto     go to state 46
+    unario       go to state 47
+    primario     go to state 48
+    lvalue       go to state 49
+    literal      go to state 50
+
+
+State 159
+
+   49 for_stmt: T_FOR '(' • for_init_opt ';' for_cond_opt ';' for_upd_opt ')' sentencia
+
+    T_INT         shift, and go to state 1
+    T_FLOAT       shift, and go to state 2
+    T_BOOL        shift, and go to state 3
+    T_CHAR        shift, and go to state 4
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    $default  reduce using rule 50 (for_init_opt)
+
+    declaracion_de_variable  go to state 180
+    tipo                     go to state 181
+    for_init_opt             go to state 182
+    asignacion               go to state 183
+    logica_or                go to state 41
+    logica_and               go to state 42
+    igualdad                 go to state 43
+    comparacion              go to state 44
+    suma                     go to state 45
+    producto                 go to state 46
+    unario                   go to state 47
+    primario                 go to state 48
+    lvalue                   go to state 49
+    literal                  go to state 50
+
+
+State 160
+
+   57 switch_stmt: T_SWITCH '(' • expresion ')' '{' switch_cases '}'
+
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    expresion    go to state 184
+    asignacion   go to state 40
+    logica_or    go to state 41
+    logica_and   go to state 42
+    igualdad     go to state 43
+    comparacion  go to state 44
+    suma         go to state 45
+    producto     go to state 46
+    unario       go to state 47
+    primario     go to state 48
+    lvalue       go to state 49
+    literal      go to state 50
+
+
+State 161
+
+   67 return_stmt: T_RETURN ';' •
+
+    $default  reduce using rule 67 (return_stmt)
+
+
+State 162
+
+   68 return_stmt: T_RETURN expresion • ';'
+
+    ';'  shift, and go to state 185
+
+
+State 163
+
+   43 sentencia: T_BREAK ';' •
+
+    $default  reduce using rule 43 (sentencia)
+
+
+State 164
+
+   44 sentencia: T_CONTINUE ';' •
+
+    $default  reduce using rule 44 (sentencia)
+
+
+State 165
+
+   76 move_stmt: T_MOVE '(' • expresion ')'
+
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    expresion    go to state 186
+    asignacion   go to state 40
+    logica_or    go to state 41
+    logica_and   go to state 42
+    igualdad     go to state 43
+    comparacion  go to state 44
+    suma         go to state 45
+    producto     go to state 46
+    unario       go to state 47
+    primario     go to state 48
+    lvalue       go to state 49
+    literal      go to state 50
+
+
+State 166
+
+   77 stop_stmt: T_STOP '(' • ')'
+
+    ')'  shift, and go to state 187
+
+
+State 167
+
+   78 turnleft_stmt: T_TURNLEFT '(' • expresion ')'
+
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    expresion    go to state 188
+    asignacion   go to state 40
+    logica_or    go to state 41
+    logica_and   go to state 42
+    igualdad     go to state 43
+    comparacion  go to state 44
+    suma         go to state 45
+    producto     go to state 46
+    unario       go to state 47
+    primario     go to state 48
+    lvalue       go to state 49
+    literal      go to state 50
+
+
+State 168
+
+   79 turnright_stmt: T_TURNRIGHT '(' • expresion ')'
+
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    expresion    go to state 189
+    asignacion   go to state 40
+    logica_or    go to state 41
+    logica_and   go to state 42
+    igualdad     go to state 43
+    comparacion  go to state 44
+    suma         go to state 45
+    producto     go to state 46
+    unario       go to state 47
+    primario     go to state 48
+    lvalue       go to state 49
+    literal      go to state 50
+
+
+State 169
+
+   80 read_stmt: T_READ '(' • sensor_const ')'
+
+    T_SENSOR_IZQ  shift, and go to state 190
+    T_SENSOR_DER  shift, and go to state 191
+
+    sensor_const  go to state 192
+
+
+State 170
+
+   83 battery_stmt: T_BATTERY '(' • ')'
+
+    ')'  shift, and go to state 193
+
+
+State 171
+
+   84 delay_stmt: T_DELAY '(' • expresion ')'
+
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    expresion    go to state 194
+    asignacion   go to state 40
+    logica_or    go to state 41
+    logica_and   go to state 42
+    igualdad     go to state 43
+    comparacion  go to state 44
+    suma         go to state 45
+    producto     go to state 46
+    unario       go to state 47
+    primario     go to state 48
+    lvalue       go to state 49
+    literal      go to state 50
+
+
+State 172
+
+   29 bloque: '{' bloque_body '}' •
+
+    $default  reduce using rule 29 (bloque)
+
+
+State 173
+
+   32 decl_or_stmt_list: decl_or_stmt decl_or_stmt_list •
+
+    $default  reduce using rule 32 (decl_or_stmt_list)
+
+
+State 174
+
+   41 sentencia: accion_carrito ';' •
+
+    $default  reduce using rule 41 (sentencia)
+
+
+State 175
+
+   40 sentencia: expresion ';' •
+
+    $default  reduce using rule 40 (sentencia)
+
+
+State 176
+
+   15 param_index_opt: '[' expresion ']' •
+
+    $default  reduce using rule 15 (param_index_opt)
+
+
+State 177
+
+  120 arg_tail: ',' expresion arg_tail •
+
+    $default  reduce using rule 120 (arg_tail)
+
+
+State 178
+
+   46 if_stmt: T_IF '(' expresion • ')' sentencia T_ELSE sentencia
+   47        | T_IF '(' expresion • ')' sentencia
+
+    ')'  shift, and go to state 195
+
+
+State 179
+
+   48 while_stmt: T_WHILE '(' expresion • ')' sentencia
+
+    ')'  shift, and go to state 196
+
+
+State 180
+
+   51 for_init_opt: declaracion_de_variable •
+
+    $default  reduce using rule 51 (for_init_opt)
+
+
+State 181
+
+   16 declaracion_de_variable: tipo • variable_list ';'
+
+    T_ID  shift, and go to state 16
+
+    variable_list  go to state 17
+    variable       go to state 18
+
+
+State 182
+
+   49 for_stmt: T_FOR '(' for_init_opt • ';' for_cond_opt ';' for_upd_opt ')' sentencia
+
+    ';'  shift, and go to state 197
+
+
+State 183
+
+   52 for_init_opt: asignacion •
+
+    $default  reduce using rule 52 (for_init_opt)
+
+
+State 184
+
+   57 switch_stmt: T_SWITCH '(' expresion • ')' '{' switch_cases '}'
+
+    ')'  shift, and go to state 198
+
+
+State 185
+
+   68 return_stmt: T_RETURN expresion ';' •
+
+    $default  reduce using rule 68 (return_stmt)
+
+
+State 186
+
+   76 move_stmt: T_MOVE '(' expresion • ')'
+
+    ')'  shift, and go to state 199
+
+
+State 187
+
+   77 stop_stmt: T_STOP '(' ')' •
+
+    $default  reduce using rule 77 (stop_stmt)
+
+
+State 188
+
+   78 turnleft_stmt: T_TURNLEFT '(' expresion • ')'
+
+    ')'  shift, and go to state 200
+
+
+State 189
+
+   79 turnright_stmt: T_TURNRIGHT '(' expresion • ')'
+
+    ')'  shift, and go to state 201
+
+
+State 190
+
+   81 sensor_const: T_SENSOR_IZQ •
+
+    $default  reduce using rule 81 (sensor_const)
+
+
+State 191
+
+   82 sensor_const: T_SENSOR_DER •
+
+    $default  reduce using rule 82 (sensor_const)
+
+
+State 192
+
+   80 read_stmt: T_READ '(' sensor_const • ')'
+
+    ')'  shift, and go to state 202
+
+
+State 193
+
+   83 battery_stmt: T_BATTERY '(' ')' •
+
+    $default  reduce using rule 83 (battery_stmt)
+
+
+State 194
+
+   84 delay_stmt: T_DELAY '(' expresion • ')'
+
+    ')'  shift, and go to state 203
+
+
+State 195
+
+   46 if_stmt: T_IF '(' expresion ')' • sentencia T_ELSE sentencia
+   47        | T_IF '(' expresion ')' • sentencia
+
+    T_IF          shift, and go to state 119
+    T_WHILE       shift, and go to state 120
+    T_FOR         shift, and go to state 121
+    T_SWITCH      shift, and go to state 122
+    T_RETURN      shift, and go to state 123
+    T_BREAK       shift, and go to state 124
+    T_CONTINUE    shift, and go to state 125
+    T_MOVE        shift, and go to state 126
+    T_STOP        shift, and go to state 127
+    T_TURNLEFT    shift, and go to state 128
+    T_TURNRIGHT   shift, and go to state 129
+    T_READ        shift, and go to state 130
+    T_BATTERY     shift, and go to state 131
+    T_DELAY       shift, and go to state 132
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    ';'           shift, and go to state 133
+    '{'           shift, and go to state 110
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    bloque          go to state 135
+    sentencia       go to state 204
+    if_stmt         go to state 140
+    while_stmt      go to state 141
+    for_stmt        go to state 142
+    switch_stmt     go to state 143
+    return_stmt     go to state 144
+    accion_carrito  go to state 145
+    move_stmt       go to state 146
+    stop_stmt       go to state 147
+    turnleft_stmt   go to state 148
+    turnright_stmt  go to state 149
+    read_stmt       go to state 150
+    battery_stmt    go to state 151
+    delay_stmt      go to state 152
+    expresion       go to state 153
+    asignacion      go to state 40
+    logica_or       go to state 41
+    logica_and      go to state 42
+    igualdad        go to state 43
+    comparacion     go to state 44
+    suma            go to state 45
+    producto        go to state 46
+    unario          go to state 47
+    primario        go to state 48
+    lvalue          go to state 49
+    literal         go to state 50
+
+
+State 196
+
+   48 while_stmt: T_WHILE '(' expresion ')' • sentencia
+
+    T_IF          shift, and go to state 119
+    T_WHILE       shift, and go to state 120
+    T_FOR         shift, and go to state 121
+    T_SWITCH      shift, and go to state 122
+    T_RETURN      shift, and go to state 123
+    T_BREAK       shift, and go to state 124
+    T_CONTINUE    shift, and go to state 125
+    T_MOVE        shift, and go to state 126
+    T_STOP        shift, and go to state 127
+    T_TURNLEFT    shift, and go to state 128
+    T_TURNRIGHT   shift, and go to state 129
+    T_READ        shift, and go to state 130
+    T_BATTERY     shift, and go to state 131
+    T_DELAY       shift, and go to state 132
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    ';'           shift, and go to state 133
+    '{'           shift, and go to state 110
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    bloque          go to state 135
+    sentencia       go to state 205
+    if_stmt         go to state 140
+    while_stmt      go to state 141
+    for_stmt        go to state 142
+    switch_stmt     go to state 143
+    return_stmt     go to state 144
+    accion_carrito  go to state 145
+    move_stmt       go to state 146
+    stop_stmt       go to state 147
+    turnleft_stmt   go to state 148
+    turnright_stmt  go to state 149
+    read_stmt       go to state 150
+    battery_stmt    go to state 151
+    delay_stmt      go to state 152
+    expresion       go to state 153
+    asignacion      go to state 40
+    logica_or       go to state 41
+    logica_and      go to state 42
+    igualdad        go to state 43
+    comparacion     go to state 44
+    suma            go to state 45
+    producto        go to state 46
+    unario          go to state 47
+    primario        go to state 48
+    lvalue          go to state 49
+    literal         go to state 50
+
+
+State 197
+
+   49 for_stmt: T_FOR '(' for_init_opt ';' • for_cond_opt ';' for_upd_opt ')' sentencia
+
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    $default  reduce using rule 53 (for_cond_opt)
+
+    for_cond_opt  go to state 206
+    expresion     go to state 207
+    asignacion    go to state 40
+    logica_or     go to state 41
+    logica_and    go to state 42
+    igualdad      go to state 43
+    comparacion   go to state 44
+    suma          go to state 45
+    producto      go to state 46
+    unario        go to state 47
+    primario      go to state 48
+    lvalue        go to state 49
+    literal       go to state 50
+
+
+State 198
+
+   57 switch_stmt: T_SWITCH '(' expresion ')' • '{' switch_cases '}'
+
+    '{'  shift, and go to state 208
+
+
+State 199
+
+   76 move_stmt: T_MOVE '(' expresion ')' •
+
+    $default  reduce using rule 76 (move_stmt)
+
+
+State 200
+
+   78 turnleft_stmt: T_TURNLEFT '(' expresion ')' •
+
+    $default  reduce using rule 78 (turnleft_stmt)
+
+
+State 201
+
+   79 turnright_stmt: T_TURNRIGHT '(' expresion ')' •
+
+    $default  reduce using rule 79 (turnright_stmt)
+
+
+State 202
+
+   80 read_stmt: T_READ '(' sensor_const ')' •
+
+    $default  reduce using rule 80 (read_stmt)
+
+
+State 203
+
+   84 delay_stmt: T_DELAY '(' expresion ')' •
+
+    $default  reduce using rule 84 (delay_stmt)
+
+
+State 204
+
+   46 if_stmt: T_IF '(' expresion ')' sentencia • T_ELSE sentencia
+   47        | T_IF '(' expresion ')' sentencia •
+
+    T_ELSE  shift, and go to state 209
+
+    $default  reduce using rule 47 (if_stmt)
+
+
+State 205
+
+   48 while_stmt: T_WHILE '(' expresion ')' sentencia •
+
+    $default  reduce using rule 48 (while_stmt)
+
+
+State 206
+
+   49 for_stmt: T_FOR '(' for_init_opt ';' for_cond_opt • ';' for_upd_opt ')' sentencia
+
+    ';'  shift, and go to state 210
+
+
+State 207
+
+   54 for_cond_opt: expresion •
+
+    $default  reduce using rule 54 (for_cond_opt)
+
+
+State 208
+
+   57 switch_stmt: T_SWITCH '(' expresion ')' '{' • switch_cases '}'
+
+    T_CASE  shift, and go to state 211
+
+    T_DEFAULT  reduce using rule 60 (case_list)
+    '}'        reduce using rule 58 (switch_cases)
+    '}'        [reduce using rule 60 (case_list)]
+    $default   reduce using rule 58 (switch_cases)
+
+    switch_cases  go to state 212
+    case_list     go to state 213
+    case_stmt     go to state 214
+
+
+State 209
+
+   46 if_stmt: T_IF '(' expresion ')' sentencia T_ELSE • sentencia
+
+    T_IF          shift, and go to state 119
+    T_WHILE       shift, and go to state 120
+    T_FOR         shift, and go to state 121
+    T_SWITCH      shift, and go to state 122
+    T_RETURN      shift, and go to state 123
+    T_BREAK       shift, and go to state 124
+    T_CONTINUE    shift, and go to state 125
+    T_MOVE        shift, and go to state 126
+    T_STOP        shift, and go to state 127
+    T_TURNLEFT    shift, and go to state 128
+    T_TURNRIGHT   shift, and go to state 129
+    T_READ        shift, and go to state 130
+    T_BATTERY     shift, and go to state 131
+    T_DELAY       shift, and go to state 132
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    ';'           shift, and go to state 133
+    '{'           shift, and go to state 110
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    bloque          go to state 135
+    sentencia       go to state 215
+    if_stmt         go to state 140
+    while_stmt      go to state 141
+    for_stmt        go to state 142
+    switch_stmt     go to state 143
+    return_stmt     go to state 144
+    accion_carrito  go to state 145
+    move_stmt       go to state 146
+    stop_stmt       go to state 147
+    turnleft_stmt   go to state 148
+    turnright_stmt  go to state 149
+    read_stmt       go to state 150
+    battery_stmt    go to state 151
+    delay_stmt      go to state 152
+    expresion       go to state 153
+    asignacion      go to state 40
+    logica_or       go to state 41
+    logica_and      go to state 42
+    igualdad        go to state 43
+    comparacion     go to state 44
+    suma            go to state 45
+    producto        go to state 46
+    unario          go to state 47
+    primario        go to state 48
+    lvalue          go to state 49
+    literal         go to state 50
+
+
+State 210
+
+   49 for_stmt: T_FOR '(' for_init_opt ';' for_cond_opt ';' • for_upd_opt ')' sentencia
+
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    $default  reduce using rule 55 (for_upd_opt)
+
+    for_upd_opt  go to state 216
+    asignacion   go to state 217
+    logica_or    go to state 41
+    logica_and   go to state 42
+    igualdad     go to state 43
+    comparacion  go to state 44
+    suma         go to state 45
+    producto     go to state 46
+    unario       go to state 47
+    primario     go to state 48
+    lvalue       go to state 49
+    literal      go to state 50
+
+
+State 211
+
+   62 case_stmt: T_CASE • literal ':' statements
+
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+
+    literal  go to state 218
+
+
+State 212
+
+   57 switch_stmt: T_SWITCH '(' expresion ')' '{' switch_cases • '}'
+
+    '}'  shift, and go to state 219
+
+
+State 213
+
+   59 switch_cases: case_list • default_opt
+
+    T_DEFAULT  shift, and go to state 220
+
+    $default  reduce using rule 63 (default_opt)
+
+    default_opt  go to state 221
+
+
+State 214
+
+   61 case_list: case_stmt • case_list
+
+    T_CASE  shift, and go to state 211
+
+    $default  reduce using rule 60 (case_list)
+
+    case_list  go to state 222
+    case_stmt  go to state 214
+
+
+State 215
+
+   46 if_stmt: T_IF '(' expresion ')' sentencia T_ELSE sentencia •
+
+    $default  reduce using rule 46 (if_stmt)
+
+
+State 216
+
+   49 for_stmt: T_FOR '(' for_init_opt ';' for_cond_opt ';' for_upd_opt • ')' sentencia
+
+    ')'  shift, and go to state 223
+
+
+State 217
+
+   56 for_upd_opt: asignacion •
+
+    $default  reduce using rule 56 (for_upd_opt)
+
+
+State 218
+
+   62 case_stmt: T_CASE literal • ':' statements
+
+    ':'  shift, and go to state 224
+
+
+State 219
+
+   57 switch_stmt: T_SWITCH '(' expresion ')' '{' switch_cases '}' •
+
+    $default  reduce using rule 57 (switch_stmt)
+
+
+State 220
+
+   64 default_opt: T_DEFAULT • ':' statements
+
+    ':'  shift, and go to state 225
+
+
+State 221
+
+   59 switch_cases: case_list default_opt •
+
+    $default  reduce using rule 59 (switch_cases)
+
+
+State 222
+
+   61 case_list: case_stmt case_list •
+
+    $default  reduce using rule 61 (case_list)
+
+
+State 223
+
+   49 for_stmt: T_FOR '(' for_init_opt ';' for_cond_opt ';' for_upd_opt ')' • sentencia
+
+    T_IF          shift, and go to state 119
+    T_WHILE       shift, and go to state 120
+    T_FOR         shift, and go to state 121
+    T_SWITCH      shift, and go to state 122
+    T_RETURN      shift, and go to state 123
+    T_BREAK       shift, and go to state 124
+    T_CONTINUE    shift, and go to state 125
+    T_MOVE        shift, and go to state 126
+    T_STOP        shift, and go to state 127
+    T_TURNLEFT    shift, and go to state 128
+    T_TURNRIGHT   shift, and go to state 129
+    T_READ        shift, and go to state 130
+    T_BATTERY     shift, and go to state 131
+    T_DELAY       shift, and go to state 132
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    ';'           shift, and go to state 133
+    '{'           shift, and go to state 110
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    bloque          go to state 135
+    sentencia       go to state 226
+    if_stmt         go to state 140
+    while_stmt      go to state 141
+    for_stmt        go to state 142
+    switch_stmt     go to state 143
+    return_stmt     go to state 144
+    accion_carrito  go to state 145
+    move_stmt       go to state 146
+    stop_stmt       go to state 147
+    turnleft_stmt   go to state 148
+    turnright_stmt  go to state 149
+    read_stmt       go to state 150
+    battery_stmt    go to state 151
+    delay_stmt      go to state 152
+    expresion       go to state 153
+    asignacion      go to state 40
+    logica_or       go to state 41
+    logica_and      go to state 42
+    igualdad        go to state 43
+    comparacion     go to state 44
+    suma            go to state 45
+    producto        go to state 46
+    unario          go to state 47
+    primario        go to state 48
+    lvalue          go to state 49
+    literal         go to state 50
+
+
+State 224
+
+   62 case_stmt: T_CASE literal ':' • statements
+
+    T_IF          shift, and go to state 119
+    T_WHILE       shift, and go to state 120
+    T_FOR         shift, and go to state 121
+    T_SWITCH      shift, and go to state 122
+    T_RETURN      shift, and go to state 123
+    T_BREAK       shift, and go to state 124
+    T_CONTINUE    shift, and go to state 125
+    T_MOVE        shift, and go to state 126
+    T_STOP        shift, and go to state 127
+    T_TURNLEFT    shift, and go to state 128
+    T_TURNRIGHT   shift, and go to state 129
+    T_READ        shift, and go to state 130
+    T_BATTERY     shift, and go to state 131
+    T_DELAY       shift, and go to state 132
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    ';'           shift, and go to state 133
+    '{'           shift, and go to state 110
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    $default  reduce using rule 65 (statements)
+
+    bloque          go to state 135
+    sentencia       go to state 227
+    if_stmt         go to state 140
+    while_stmt      go to state 141
+    for_stmt        go to state 142
+    switch_stmt     go to state 143
+    statements      go to state 228
+    return_stmt     go to state 144
+    accion_carrito  go to state 145
+    move_stmt       go to state 146
+    stop_stmt       go to state 147
+    turnleft_stmt   go to state 148
+    turnright_stmt  go to state 149
+    read_stmt       go to state 150
+    battery_stmt    go to state 151
+    delay_stmt      go to state 152
+    expresion       go to state 153
+    asignacion      go to state 40
+    logica_or       go to state 41
+    logica_and      go to state 42
+    igualdad        go to state 43
+    comparacion     go to state 44
+    suma            go to state 45
+    producto        go to state 46
+    unario          go to state 47
+    primario        go to state 48
+    lvalue          go to state 49
+    literal         go to state 50
+
+
+State 225
+
+   64 default_opt: T_DEFAULT ':' • statements
+
+    T_IF          shift, and go to state 119
+    T_WHILE       shift, and go to state 120
+    T_FOR         shift, and go to state 121
+    T_SWITCH      shift, and go to state 122
+    T_RETURN      shift, and go to state 123
+    T_BREAK       shift, and go to state 124
+    T_CONTINUE    shift, and go to state 125
+    T_MOVE        shift, and go to state 126
+    T_STOP        shift, and go to state 127
+    T_TURNLEFT    shift, and go to state 128
+    T_TURNRIGHT   shift, and go to state 129
+    T_READ        shift, and go to state 130
+    T_BATTERY     shift, and go to state 131
+    T_DELAY       shift, and go to state 132
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    ';'           shift, and go to state 133
+    '{'           shift, and go to state 110
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    $default  reduce using rule 65 (statements)
+
+    bloque          go to state 135
+    sentencia       go to state 227
+    if_stmt         go to state 140
+    while_stmt      go to state 141
+    for_stmt        go to state 142
+    switch_stmt     go to state 143
+    statements      go to state 229
+    return_stmt     go to state 144
+    accion_carrito  go to state 145
+    move_stmt       go to state 146
+    stop_stmt       go to state 147
+    turnleft_stmt   go to state 148
+    turnright_stmt  go to state 149
+    read_stmt       go to state 150
+    battery_stmt    go to state 151
+    delay_stmt      go to state 152
+    expresion       go to state 153
+    asignacion      go to state 40
+    logica_or       go to state 41
+    logica_and      go to state 42
+    igualdad        go to state 43
+    comparacion     go to state 44
+    suma            go to state 45
+    producto        go to state 46
+    unario          go to state 47
+    primario        go to state 48
+    lvalue          go to state 49
+    literal         go to state 50
+
+
+State 226
+
+   49 for_stmt: T_FOR '(' for_init_opt ';' for_cond_opt ';' for_upd_opt ')' sentencia •
+
+    $default  reduce using rule 49 (for_stmt)
+
+
+State 227
+
+   66 statements: sentencia • statements
+
+    T_IF          shift, and go to state 119
+    T_WHILE       shift, and go to state 120
+    T_FOR         shift, and go to state 121
+    T_SWITCH      shift, and go to state 122
+    T_RETURN      shift, and go to state 123
+    T_BREAK       shift, and go to state 124
+    T_CONTINUE    shift, and go to state 125
+    T_MOVE        shift, and go to state 126
+    T_STOP        shift, and go to state 127
+    T_TURNLEFT    shift, and go to state 128
+    T_TURNRIGHT   shift, and go to state 129
+    T_READ        shift, and go to state 130
+    T_BATTERY     shift, and go to state 131
+    T_DELAY       shift, and go to state 132
+    T_INC         shift, and go to state 28
+    T_DEC         shift, and go to state 29
+    T_ID          shift, and go to state 30
+    T_LIT_STRING  shift, and go to state 31
+    T_LIT_INT     shift, and go to state 32
+    T_LIT_FLOAT   shift, and go to state 33
+    T_LIT_BOOL    shift, and go to state 34
+    T_LIT_CHAR    shift, and go to state 35
+    '('           shift, and go to state 36
+    ';'           shift, and go to state 133
+    '{'           shift, and go to state 110
+    '-'           shift, and go to state 37
+    '!'           shift, and go to state 38
+
+    $default  reduce using rule 65 (statements)
+
+    bloque          go to state 135
+    sentencia       go to state 227
+    if_stmt         go to state 140
+    while_stmt      go to state 141
+    for_stmt        go to state 142
+    switch_stmt     go to state 143
+    statements      go to state 230
+    return_stmt     go to state 144
+    accion_carrito  go to state 145
+    move_stmt       go to state 146
+    stop_stmt       go to state 147
+    turnleft_stmt   go to state 148
+    turnright_stmt  go to state 149
+    read_stmt       go to state 150
+    battery_stmt    go to state 151
+    delay_stmt      go to state 152
+    expresion       go to state 153
+    asignacion      go to state 40
+    logica_or       go to state 41
+    logica_and      go to state 42
+    igualdad        go to state 43
+    comparacion     go to state 44
+    suma            go to state 45
+    producto        go to state 46
+    unario          go to state 47
+    primario        go to state 48
+    lvalue          go to state 49
+    literal         go to state 50
+
+
+State 228
+
+   62 case_stmt: T_CASE literal ':' statements •
+
+    $default  reduce using rule 62 (case_stmt)
+
+
+State 229
+
+   64 default_opt: T_DEFAULT ':' statements •
+
+    $default  reduce using rule 64 (default_opt)
+
+
+State 230
+
+   66 statements: sentencia statements •
+
+    $default  reduce using rule 66 (statements)

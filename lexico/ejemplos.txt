@@ -1,0 +1,76 @@
+int data[5];
+bool flags[5];
+char modo;
+
+int func sumatoria(int arr[5]) {
+    int i;
+    int s;
+    s = 0;
+    i = 0;
+    while (i < 5) {
+        s = s + arr[i];
+        i = i + 1;
+    }
+    return s;
+}
+
+int func clamp(int n, int min, int max) {
+    if (n < min) {
+        return min;
+    } else if (n > max) {
+        return max;
+    } else {
+        return n;
+    }
+}
+
+int func main() {
+    int i;
+    int total;
+    bool listo;
+
+    // Inicialización
+    i = 0;
+    while (i < 5) {
+        data[i] = i * 2;
+        flags[i] = false;
+        i = i + 1;
+    }
+
+    // Llamada a función con parámetro indexado
+    total = sumatoria(data);
+
+    // Uso de función clamp
+    total = clamp(total, 0, 100);
+
+    // Condicional con operadores lógicos
+    if ((total > 5) && (total < 50)) {
+        move(total);
+    } else {
+        turnLeft(90);
+        delay(500);
+        stop();
+    }
+
+    // Bucle for
+    for (int j = 0; j < 5; j = j + 1) {
+        if (flags[j] == false) {
+            flags[j] = true;
+        }
+    }
+
+    // Switch con default
+    modo = 'A';
+    switch (modo) {
+        case 'A':
+            move(1);
+            break;
+        case 'B':
+            turnRight(45);
+            break;
+        default:
+            stop();
+    }
+
+    return total;
+}

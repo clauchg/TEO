@@ -1,0 +1,33 @@
+// Archivo de prueba semantica
+
+int func main() {
+    int x = 10;
+    int y;
+    bool z = true;
+
+    y = x + 5; // OK
+    
+    if (x > 5) {
+        move(y); // OK
+    }
+
+    if (z && (x == y)) {
+        stop(); // OK
+    }
+    
+    // --- ERRORES SEMANTICOS ---
+
+    // Error: Incompatibilidad de tipos
+    // x = z; 
+    
+    // Error: Variable no declarada
+    // mi_var = 100; 
+
+    // Error: 'if' requiere bool
+    // if (x + 5) {
+    //    stop();
+    // }
+    
+    // Error: Redeclaracion
+    // int x = 50; 
+}

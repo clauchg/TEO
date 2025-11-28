@@ -1,0 +1,36 @@
+int func main() {
+    int contador = 0;
+    int velocidad = 50;
+    int enLinea = 0;
+    int izq = 0;
+    int der = 0;
+
+    move(velocidad);
+
+    while (true) {
+        izq = read(SENSOR_IZQ);
+        der = read(SENSOR_DER);
+
+        if (izq == 1 && der == 1) {
+            if (enLinea == 0) {
+                contador = contador + 1;
+                enLinea = 1;
+            }
+        } else {
+            enLinea = 0;
+        }
+
+        if (contador == 2) {
+            velocidad = 100;
+        }
+
+        if (contador == 4) {
+            stop();
+            return 0;
+        }
+
+        move(velocidad);
+        delay(50);
+    }
+    return 0;
+}

@@ -1,0 +1,11 @@
+int func main() {
+    int valor = read(sensIzq);
+    if (valor == 1) {
+        move(120);
+    } else {
+        stop();
+    }
+    return 0;
+}
+
+
